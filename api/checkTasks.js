@@ -14,9 +14,11 @@ const DEFAULT_TASKS = [
 export default async function handler(req, res) {
   try {
     const today = new Date();
-    const dateKey = `${today.getDate()}-${today.getMonth()}-${today.getFullYear()}`;
+    const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
+      today.getDate(),
+    ).padStart(2, "0")}`;
 
-    // Fetch tasks from Supabase
+    // Fetch tasks from Supabase using the same YYYY-MM-DD format that the frontend uses
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
@@ -29,7 +31,9 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "Failed to fetch tasks" });
     }
 
+   
     let tasks = data?.tasks || DEFAULT_TASKS;
+
     let pendingTasks = tasks.filter((t) => !t.done);
 
     // Check if today is Saturday and add LeetCode Contest
