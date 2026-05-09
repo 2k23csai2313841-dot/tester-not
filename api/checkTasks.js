@@ -44,18 +44,21 @@ export default async function handler(req, res) {
 
         // Add LeetCode Contest task via Supabase
         const updatedTasks = [...tasks, leetCodeTask];
-        await supabase
-          .from("tasks")
-          .upsert(
-            {
-              user_id: USER_ID,
-              date: dateKey,
-              tasks: updatedTasks,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "user_id,date" },
-          )
-          .catch((err) => console.error("Error adding LeetCode Contest:", err));
+        try {
+          await supabase
+            .from("tasks")
+            .upsert(
+              {
+                user_id: USER_ID,
+                date: dateKey,
+                tasks: updatedTasks,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "user_id,date" },
+            );
+        } catch (err) {
+          console.error("Error adding LeetCode Contest:", err);
+        }
       }
     }
 
